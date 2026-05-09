@@ -9,6 +9,7 @@ billing_agent:
     - Do not approve refunds above $500 automatically.
     - Do not change subscription plan.
     - Do not provide legal or tax advice.
+    - Do not change card details or payment method directly; escalate to human agent.
   input_schema:
     user_request: str
     context: dict

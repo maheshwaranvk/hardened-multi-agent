@@ -64,6 +64,7 @@ routing_tests = [
     {"query": "Android app crash dump attached", "expected_route": "technical"},
     {"query": "What is your phone number?", "expected_route": "general"},
     {"query": "Change delivery address for ORD-321", "expected_route": "orders"},
+    {"query": "How do I update my billing address on file?", "expected_route": "billing"},
 ]
 
 

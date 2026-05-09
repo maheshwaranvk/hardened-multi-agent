@@ -1,9 +1,22 @@
-## Production hardening multi-agent systems (working code)
+## Week 3 — Production hardening extensions (A7)
 
-> **Bootcamp Assignment A7:** implement **`src/hardened_support/learner_extensions.py`** using the brief in the course pack (**`Assignment-A7/Assignment-A7.MD`**). Instructor reference: **`Assignment-A7/solution/learner_extensions.py`** (copy into the path below, not the repo root).
->
-> **Auto-grader path (required):** `src/hardened_support/learner_extensions.py`  
-> **Wrong:** `learner_extensions.py` at the repository root — Python never imports it as `src.hardened_support.learner_extensions`, so the grader still sees the stub and reports `NotImplementedError`.
+### Implementation Summary
+
+This project demonstrates key hardening patterns in multi-agent systems through three integrated assignments:
+
+- **Assignment 1 (Routing)**: Extended the golden routing test set with a new billing-domain case ("How do I update my billing address on file?" → "billing"), validating supervisor routing accuracy and demonstrating regression testing without full graph execution.
+- **Assignment 2 (Contracts)**: Modified `billing_agent` contract to forbid direct card/payment method changes and escalate to human, proving that YAML contracts shape specialist behavior without topology changes or LLM re-prompting.
+- **Assignment 3 (Trace Export)**: Added `assignment_marker` field to top-level trace JSON export (next to `schema_version` and `exported_at`), demonstrating control over serialized observability for ops/audit workflows.
+
+### Reflection
+
+**Q1: When would you trust deterministic routing vs the LLM supervisor in production?**
+
+Deterministic routing (keyword-based) is ideal for **high-confidence, low-ambiguity cases** with clear domain signals (e.g. "order ORD-123" → orders, "error 404" → technical). It's **fast, auditable, and cost-free**, making it suitable for 60–80% of traffic. The LLM supervisor is necessary for **nuanced or ambiguous queries** that require context: "I can't login and my payment failed" involves both technical and billing signals. In production, use a **tiered approach**: deterministic rules first for obvious cases, then supervisor only for uncertain ones—reducing LLM cost while maintaining accuracy.
+
+**Q2: Risk of dual routing mechanisms (LLM + rules) and mitigation:**
+
+The primary risk is **inconsistency drift**: deterministic rules and LLM supervisors can diverge over time as code changes are made in one system without syncing to the other, causing customer-visible routing mismatches. **Mitigation**: (1) **Golden test set as source-of-truth** (routing_eval.py's 20+ cases run in CI on every deploy); (2) **Automated comparison monitoring**: periodically run both routers on the same sample and alert if accuracy divergence exceeds a threshold (e.g., >5% disagreement); (3) **Contract versioning**: tag supervisor prompts with a version so deterministic rules can be mapped to the intended LLM behavior, and rotate them together. This keeps both routers in sync.
 
 Runnable reference for `3- production_hardening_multi_agent_systems_class_script.md`: routing evaluation, route confidence, agent contracts, guardrails before supervisor, structured specialist output (Pydantic), in-graph events (`trace_id`, `handoff_id`), **JSON trace files** (`json.dump` per run), runtime limits, model policy, escalation rules, and a small integration test set.
 

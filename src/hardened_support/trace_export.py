@@ -62,6 +62,7 @@ def build_trace_record(state: dict[str, Any]) -> dict[str, Any]:
     return {
         "schema_version": SCHEMA_VERSION,
         "exported_at": datetime.now(timezone.utc).isoformat(),
+        "assignment_marker": "A7_Production_Hardening_Extensions",
         "record": record,
     }
 
