@@ -1,18 +1,19 @@
-## Week 3 — Production hardening extensions (A7)
+## Week 3 — Production Hardening: Deterministic Routing & Guardrails (A7)
 
 ### Implementation Summary
 
-This project demonstrates key hardening patterns in multi-agent systems through three integrated assignments:
+Implemented **`src/hardened_support/learner_extensions.py`** to extend the production-hardening multi-agent system with critical safety and routing behavior testable **without OpenAI API calls**:
 
-- **Assignment 1 (Routing)**: Extended the golden routing test set with a new billing-domain case ("How do I update my billing address on file?" → "billing"), validating supervisor routing accuracy and demonstrating regression testing without full graph execution.
-- **Assignment 2 (Contracts)**: Modified `billing_agent` contract to forbid direct card/payment method changes and escalate to human, proving that YAML contracts shape specialist behavior without topology changes or LLM re-prompting.
-- **Assignment 3 (Trace Export)**: Added `assignment_marker` field to top-level trace JSON export (next to `schema_version` and `exported_at`), demonstrating control over serialized observability for ops/audit workflows.
+- **Deterministic Supervisor Route** (`deterministic_supervisor_route`): Keyword-based routing function matching LLM supervisor behavior on 20 golden test cases (≥85% accuracy). Checks technical signals first (crash/freeze/error), then billing (charge/refund/payment), then orders (ORD-/shipment), defaulting to general.
+- **Extra Routing Tests** (`EXTRA_ROUTING_TESTS`): 4-row regression set for edge cases like "App crashes when updating payment method" (technical, not billing) and "System error 404 checking invoice" (error takes priority).
+- **Combined Input Guardrails** (`combined_input_guardrail`): Two-layer injection defense composing stock guardrails (ignore previous instructions, etc.) with learner patterns (jailbreak mode, system override, etc.), returning blocked state with reason and final response.
+- **Trace Schema Export** (`get_trace_schema_version`): Returns canonical schema version from trace_export module—single source of truth for deployment observability.
 
 ### Reflection
 
 **Q1: When would you trust deterministic routing vs the LLM supervisor in production?**
 
-Deterministic routing (keyword-based) is ideal for **high-confidence, low-ambiguity cases** with clear domain signals (e.g. "order ORD-123" → orders, "error 404" → technical). It's **fast, auditable, and cost-free**, making it suitable for 60–80% of traffic. The LLM supervisor is necessary for **nuanced or ambiguous queries** that require context: "I can't login and my payment failed" involves both technical and billing signals. In production, use a **tiered approach**: deterministic rules first for obvious cases, then supervisor only for uncertain ones—reducing LLM cost while maintaining accuracy.
+Deterministic routing (keyword-based) is ideal for **high-confidence, low-ambiguity cases** with clear domain signals (e.g., "order ORD-123" → orders, "error 404" → technical). It's **fast, auditable, and cost-free**, making it suitable for 60–80% of traffic. The LLM supervisor is necessary for **nuanced or ambiguous queries** that require context: "I can't login and my payment failed" involves both technical and billing signals. In production, use a **tiered approach**: deterministic rules first for obvious cases, then supervisor only for uncertain ones—reducing LLM cost while maintaining accuracy.
 
 **Q2: Risk of dual routing mechanisms (LLM + rules) and mitigation:**
 
